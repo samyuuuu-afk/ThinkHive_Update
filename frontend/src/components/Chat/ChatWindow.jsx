@@ -2,19 +2,20 @@ import { useEffect, useRef, useState } from "react";
 import { Send, Trash2, Bot, List } from "lucide-react";
 import MessageBubble from "./MessageBubble";
 import VoiceRecorder from "./VoiceRecorder";
+import LanguageSelector from "./LanguageSelector";
 import { useChatStore } from "../../store/useChatStore";
 import ChatHistory from "./ChatHistory";
 
 const SUGGESTIONS = ["What is the leave policy?","Summarise vendor contracts","What are safety protocols?","Who are our key suppliers?"];
 
 export default function ChatWindow() {
-  const { messages, isLoading, send, clear } = useChatStore();
+  const { messages, isLoading, send, clear, language, setLanguage } = useChatStore();
   const [input, setInput] = useState("");
   const [historyOpen, setHistoryOpen] = useState(false);
   const bottomRef = useRef(null);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, isLoading]);
 
-  async function handleSend() { const q = input.trim(); if (!q || isLoading) return; setInput(""); await send(q); }
+  async function handleSend() { const q = input.trim(); if (!q || isLoading) return; setInput(""); await send(q, language); }
   function handleKey(e) { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }
 
   return (
@@ -25,6 +26,7 @@ export default function ChatWindow() {
           <div><p className="text-sm font-semibold text-white">AI Assistant</p><p className="text-xs text-white/40">RAG-powered · cited answers</p></div>
         </div>
         <div className="flex items-center gap-2">
+          <LanguageSelector selectedLanguage={language} onLanguageChange={setLanguage} />
           <button onClick={()=>{ useChatStore.getState().newChat(); setHistoryOpen(false); }} className="flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs text-white/40 hover:bg-white/5 hover:text-white/70 transition">
             New Chat
           </button>
@@ -49,7 +51,7 @@ export default function ChatWindow() {
             <p className="mt-1 text-sm text-white/40 mb-6">Upload documents first, then ask anything</p>
             <div className="grid gap-2 sm:grid-cols-2 max-w-lg w-full">
               {SUGGESTIONS.map(q => (
-                <button key={q} onClick={() => send(q)} className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-left text-sm text-white/60 hover:border-[#4F8EF7]/40 hover:text-white/80 transition">{q}</button>
+                <button key={q} onClick={() => send(q, language)} className="rounded-xl border border-white/10 bg-white/5 px-4 py-2.5 text-left text-sm text-white/60 hover:border-[#4F8EF7]/40 hover:text-white/80 transition">{q}</button>
               ))}
             </div>
           </div>
@@ -72,7 +74,7 @@ export default function ChatWindow() {
             className="flex-1 resize-none bg-transparent text-sm text-white placeholder:text-white/30 focus:outline-none"
             style={{maxHeight:"120px"}} />
           <div className="flex items-center gap-2">
-            <VoiceRecorder onTranscript={t => setInput(t)} />
+            <VoiceRecorder onTranscript={t => setInput(t)} language={language} />
             <button onClick={handleSend} disabled={!input.trim()||isLoading}
               className="flex h-10 w-10 items-center justify-center rounded-full bg-[#4F8EF7] hover:bg-[#4F8EF7]/90 disabled:opacity-40 transition">
               <Send size={15} className="text-white" />

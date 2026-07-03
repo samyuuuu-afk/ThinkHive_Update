@@ -8,22 +8,33 @@ router = APIRouter(prefix="/voice", tags=["voice"])
 @router.post("/query")
 async def voice_query(
     audio: UploadFile = File(...),
+    language: str = "en",
     context: TenantContext = Depends(require_permission("query:run")),
 ) -> dict:
     content = await audio.read()
-    transcript, error = await _transcribe(content, audio.filename or "audio.webm")
+    transcript, error = await _transcribe(content, audio.filename or "audio.webm", language)
     if error:
         return {"transcribed_text": "", "status": "error", "error": error, "filename": audio.filename}
     return {"transcribed_text": transcript, "status": "transcribed", "filename": audio.filename}
 
 
-async def _transcribe(content: bytes, filename: str) -> tuple[str, str | None]:
+async def _transcribe(content: bytes, filename: str, language: str = "en") -> tuple[str, str | None]:
     import tempfile, os, asyncio
     from config import settings
 
     groq_key = settings.groq_api_key.get_secret_value() if settings.groq_api_key else None
     if not groq_key:
         return "", "GROQ_API_KEY not configured in .env"
+
+    # Map language codes to language names for Whisper
+    language_map = {
+        "en": "english",
+        "ta": "tamil",
+        "te": "telugu",
+        "hi": "hindi",
+        "mr": "marathi"
+    }
+    whisper_language = language_map.get(language, "english")
 
     ext = "." + filename.rsplit(".", 1)[-1] if "." in filename else ".webm"
     tmp_path = None
@@ -41,6 +52,7 @@ async def _transcribe(content: bytes, filename: str) -> tuple[str, str | None]:
                     file=(filename, f.read()),
                     model="whisper-large-v3-turbo",
                     response_format="text",
+                    language=whisper_language,
                 )
 
         result = await asyncio.get_event_loop().run_in_executor(None, _call)

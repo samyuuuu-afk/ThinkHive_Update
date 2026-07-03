@@ -13,6 +13,7 @@ import SearchPage from "./pages/SearchPage";
 import AdminPage from "./pages/AdminPage";
 import DomainsPage from "./pages/DomainsPage";
 import HRPage from "./pages/HRPage";
+import KnowledgeMapPage from "./pages/KnowledgeMapPage";
 
 export default function App() {
   const { fetchUser, token } = useAuthStore();
@@ -33,6 +34,7 @@ export default function App() {
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/documents" element={<DocumentsPage />} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/knowledge-map" element={<KnowledgeMapPage />} />
           <Route path="/domains" element={<DomainsPage />} />
           <Route path="/hr" element={<HRPage />} />
           <Route path="/admin" element={<AdminPage />} />

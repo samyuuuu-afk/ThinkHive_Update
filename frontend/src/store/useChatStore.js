@@ -20,14 +20,14 @@ const saveMessages = (messages) => {
 };
 
 export const useChatStore = create((set, get) => ({
-  messages: loadMessages(), isLoading: false, currentChatId: null,
-  async send(query) {
+  messages: loadMessages(), isLoading: false, currentChatId: null, language: 'en',
+  async send(query, language = 'en') {
     const userMsg = { id: Date.now(), role: "user", content: query };
     const afterUser = [...get().messages, userMsg];
     set({ messages: afterUser, isLoading: true });
     saveMessages(afterUser);
     try {
-      const d = await sendQuery(query, 8, get().currentChatId);
+      const d = await sendQuery(query, 8, get().currentChatId, language);
       const assistantMsg = {
         id: Date.now() + 1,
         role: "assistant",
@@ -52,4 +52,5 @@ export const useChatStore = create((set, get) => ({
   load(messages) { set({ messages }); saveMessages(messages); },
   newChat() { set({ messages: [], currentChatId: null }); saveMessages([]); },
   setCurrentChatId(id) { set({ currentChatId: id }); },
+  setLanguage(lang) { set({ language: lang }); },
 }));

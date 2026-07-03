@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field
 class QueryRequest(BaseModel):
     query: str = Field(min_length=1, max_length=4000)
     limit: int = Field(default=8, ge=1, le=20)
+    language: str = Field(default="en", pattern="^(en|ta|te|hi|mr)$")
 
 
 class Citation(BaseModel):

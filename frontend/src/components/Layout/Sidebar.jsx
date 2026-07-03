@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from "react-router-dom";
-import { Brain, LayoutDashboard, MessageSquare, FileText, Search, Users, Settings, FolderOpen, LogOut, Globe } from "lucide-react";
+import { Brain, LayoutDashboard, MessageSquare, FileText, Search, Users, Settings, FolderOpen, LogOut, Orbit } from "lucide-react";
 import { useAuthStore } from "../../store/useAuthStore";
 
 const NAV = [
@@ -7,6 +7,7 @@ const NAV = [
   { to: "/chat", icon: MessageSquare, label: "AI Assistant" },
   { to: "/documents", icon: FileText, label: "Documents" },
   { to: "/search", icon: Search, label: "Search" },
+  { to: "/knowledge-map", icon: Orbit, label: "Knowledge Map" },
   { to: "/domains", icon: FolderOpen, label: "Domains" },
   { to: "/hr", icon: Users, label: "HR & Members" },
   { to: "/admin", icon: Settings, label: "Admin" },

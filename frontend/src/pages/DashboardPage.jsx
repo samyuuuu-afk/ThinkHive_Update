@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { FileText, MessageSquare, Users, FolderOpen, TrendingUp, AlertCircle, RefreshCw } from "lucide-react";
+import { FileText, MessageSquare, Users, FolderOpen, TrendingUp, AlertCircle } from "lucide-react";
 import { getDashboardMetrics, getKnowledgeGaps, getPredictiveInsights } from "../services/api";
 import { useAuthStore } from "../store/useAuthStore";
 
@@ -38,9 +38,6 @@ export default function DashboardPage() {
           <h1 className="text-2xl font-bold text-white">Dashboard</h1>
           <p className="mt-1 text-white/50">Welcome back, {user?.full_name?.split(" ")[0] || "there"}</p>
         </div>
-        <button onClick={load} disabled={loading} className="flex items-center gap-2 rounded-xl border border-white/10 px-4 py-2 text-sm text-white/50 hover:bg-white/5 transition">
-          <RefreshCw size={14} className={loading?"animate-spin":""}/> Refresh
-        </button>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

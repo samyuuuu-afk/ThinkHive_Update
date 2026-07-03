@@ -3,7 +3,7 @@ import { Mic, MicOff, Loader2 } from "lucide-react";
 import { sendVoiceQuery } from "../../services/api";
 import toast from "react-hot-toast";
 
-export default function VoiceRecorder({ onTranscript }) {
+export default function VoiceRecorder({ onTranscript, language = 'en' }) {
   const [recording, setRecording] = useState(false);
   const [loading, setLoading] = useState(false);
   const mediaRef = useRef(null);
@@ -20,7 +20,7 @@ export default function VoiceRecorder({ onTranscript }) {
         const blob = new Blob(chunksRef.current, { type: "audio/webm" });
         setLoading(true);
         try {
-          const r = await sendVoiceQuery(blob);
+          const r = await sendVoiceQuery(blob, language);
           if (r.transcribed_text) { onTranscript(r.transcribed_text); toast.success("Voice transcribed"); }
           else toast.error("Could not transcribe. Try again.");
         } catch { toast.error("Voice query failed"); }

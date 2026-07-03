@@ -21,8 +21,8 @@ export const getDocumentStatus = id => api.get(`/documents/${id}/status`).then(r
 export const deleteDocument = id => api.delete(`/documents/${id}`).then(r => r.data);
 export const getSanitisationReport = id => api.get(`/document-tags/${id}/sanitisation-report`).then(r => r.data);
 export const updateDocumentTags = (id, d) => api.put(`/document-tags/${id}`, d).then(r => r.data);
-export const sendQuery = (query, limit = 8, chatId = null) => api.post(`/chat${chatId ? `?chat_id=${chatId}` : ""}`, { query, limit }).then(r => r.data);
-export const sendVoiceQuery = blob => { const f = new FormData(); f.append("audio", blob, "recording.webm"); return api.post("/voice/query", f).then(r => r.data); };
+export const sendQuery = (query, limit = 8, chatId = null, language = 'en') => api.post(`/chat${chatId ? `?chat_id=${chatId}` : ""}`, { query, limit, language }).then(r => r.data);
+export const sendVoiceQuery = (blob, language = 'en') => { const f = new FormData(); f.append("audio", blob, "recording.webm"); f.append("language", language); return api.post("/voice/query", f).then(r => r.data); };
 export const semanticSearch = (query, limit = 10) => api.post("/search", { query, limit }).then(r => r.data);
 export const generateSummary = topic => api.post("/summary", { topic }).then(r => r.data);
 export const getChats = (limit = 50, skip = 0) => api.get(`/chat?limit=${limit}&skip=${skip}`).then(r => r.data);
@@ -43,4 +43,5 @@ export const createUser = d => api.post("/admin/users", d).then(r => r.data);
 export const updateUser = (id, d) => api.put(`/admin/users/${id}`, d).then(r => r.data);
 export const deleteUser = id => api.delete(`/admin/users/${id}`).then(r => r.data);
 export const getAuditTrail = () => api.get("/admin/audit-trail").then(r => r.data);
+export const getKnowledgeMapDocuments = () => api.get("/knowledge-map/documents").then(r => r.data);
 export default api;
