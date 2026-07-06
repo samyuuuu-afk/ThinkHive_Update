@@ -2,10 +2,14 @@ import axios from "axios";
 import toast from "react-hot-toast";
 import { clearToken, getToken } from "./auth";
 
-const api = axios.create({ baseURL: (import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000") + "/api/v1" });
+const rawApiBaseUrl = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000";
+const apiBaseUrl = rawApiBaseUrl.replace(/\/$/, "").endsWith("/api/v1")
+  ? rawApiBaseUrl.replace(/\/$/, "")
+  : `${rawApiBaseUrl.replace(/\/$/, "")}/api/v1`;
+const api = axios.create({ baseURL: apiBaseUrl });
 api.interceptors.request.use(c => { const t = getToken(); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 api.interceptors.response.use(r => r, e => {
-  if (e.response?.status === 401) { clearToken(); window.location.href = "/login"; }
+  if (e.response?.status === 401 && !e.config?.url?.startsWith("/auth/")) { clearToken(); window.location.href = "/login"; }
   else if (e.response?.status === 403) toast.error("Access Denied");
   else if (e.response?.status >= 500) toast.error("Server error");
   return Promise.reject(e);
@@ -20,6 +24,13 @@ export const getDocuments = () => api.get("/documents").then(r => r.data);
 export const getDocumentStatus = id => api.get(`/documents/${id}/status`).then(r => r.data);
 export const deleteDocument = id => api.delete(`/documents/${id}`).then(r => r.data);
 export const getSanitisationReport = id => api.get(`/document-tags/${id}/sanitisation-report`).then(r => r.data);
+export const getDocumentFile = (id) => api.get(`/documents/${id}/file`, { responseType: "blob" }).then(r => ({
+  blob: r.data,
+  filename: decodeURIComponent(r.headers["x-filename"] || "document"),
+  content_type: r.headers["content-type"],
+  preview_fallback: r.headers["x-preview-fallback"] === "true",
+}));
+
 export const updateDocumentTags = (id, d) => api.put(`/document-tags/${id}`, d).then(r => r.data);
 export const sendQuery = (query, limit = 8, chatId = null, language = 'en') => api.post(`/chat${chatId ? `?chat_id=${chatId}` : ""}`, { query, limit, language }).then(r => r.data);
 export const sendVoiceQuery = (blob, language = 'en') => { const f = new FormData(); f.append("audio", blob, "recording.webm"); f.append("language", language); return api.post("/voice/query", f).then(r => r.data); };

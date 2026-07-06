@@ -2,6 +2,8 @@ from __future__ import annotations
 import uuid
 from pathlib import Path
 from fastapi import HTTPException, UploadFile, status
+from typing import Any
+
 from config import settings
 from core.chunking import chunk_text
 from core.context import TenantContext
@@ -24,7 +26,39 @@ class DocumentService:
         self.retrieval = QdrantRetrievalService()
         self.sanitiser = SanitisationService()
 
+    async def get_document_file(self, context: TenantContext, doc_id: str) -> Any:
+        doc = await self.repo.find_by_id(context.org_id, doc_id)
+        if not doc or doc.get("status") == "deleted":
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Document not found")
+
+        # If original bytes are not stored (e.g. older uploads/migrations),
+        # fall back to returning extracted/sanitised text so the UI can still preview.
+        content = doc.get("content_bytes")
+        if content is None:
+            extracted = doc.get("sanitised_text") or doc.get("extracted_text")
+            if extracted is None:
+                # Keep the previous behaviour if we genuinely can't preview anything.
+                raise HTTPException(
+                    status.HTTP_404_NOT_FOUND,
+                    "Original file bytes are not stored for this document.",
+                )
+
+            return {
+                "filename": doc.get("filename"),
+                "content_type": "text/plain",
+                "bytes": extracted.encode("utf-8"),
+                "preview_fallback": True,
+            }
+
+        return {
+            "filename": doc.get("filename"),
+            "content_type": doc.get("content_type"),
+            "bytes": content,
+            "preview_fallback": False,
+        }
+
     async def upload(self, context: TenantContext, file: UploadFile, classification: DocumentClassification) -> UploadResponse:
+
         ext = Path(file.filename or "").suffix.lower()
         if ext not in settings.allowed_upload_extensions:
             raise HTTPException(status.HTTP_415_UNSUPPORTED_MEDIA_TYPE, f"File type {ext} not supported")
@@ -47,6 +81,7 @@ class DocumentService:
         sanitised_text, sanitisation_log = self.sanitiser.sanitise(result.text)
 
         # Save to MongoDB
+        # Store original bytes so the frontend can preview/download later.
         doc_id = await self.repo.create_document(context.org_id, {
             "uploaded_by": context.user_id,
             "filename": file.filename,
@@ -61,7 +96,9 @@ class DocumentService:
             "sanitisation_log": sanitisation_log,
             "word_count": len(sanitised_text.split()),
             "query_count": 0,
+            "content_bytes": content,
         })
+
 
         # Chunk + embed + index
         await self._index(sanitised_text, doc_id, file.filename or "", context.org_id, classification.value)

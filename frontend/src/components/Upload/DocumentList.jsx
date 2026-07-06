@@ -35,7 +35,8 @@ export default function DocumentList() {
         <button onClick={fetch} className="flex items-center gap-1 text-xs text-white/30 hover:text-white/60"><RefreshCw size={12} /> Refresh</button>
       </div>
       {documents.map(doc => (
-        <div key={doc.id} className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#131929] px-4 py-3 hover:border-white/20 transition group">
+        <a key={doc.id} href={`/documents/${doc.id}`} className="flex items-center gap-3 rounded-xl border border-white/10 bg-[#131929] px-4 py-3 hover:border-white/20 transition group cursor-pointer">
+
           <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-lg bg-[#4F8EF7]/10">
             <FileText size={17} className="text-[#4F8EF7]" />
           </div>
@@ -53,11 +54,15 @@ export default function DocumentList() {
           <div className="flex items-center gap-1.5 text-xs text-white/30">
             <Zap size={11} /> {Math.round(doc.document_weight * 100)}%
           </div>
-          <button onClick={() => remove(doc.id)} className="flex-shrink-0 rounded-lg p-1.5 text-white/20 hover:bg-red-500/10 hover:text-red-400 opacity-0 group-hover:opacity-100 transition">
+          <button
+            onClick={(e) => { e.preventDefault(); e.stopPropagation(); remove(doc.id); }}
+            className="flex-shrink-0 rounded-lg p-1.5 text-white/20 hover:bg-red-500/10 hover:text-red-400 opacity-0 group-hover:opacity-100 transition"
+          >
             <Trash2 size={14} />
           </button>
-        </div>
+        </a>
       ))}
+
     </div>
   );
 }

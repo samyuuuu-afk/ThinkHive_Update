@@ -14,8 +14,10 @@ import AdminPage from "./pages/AdminPage";
 import DomainsPage from "./pages/DomainsPage";
 import HRPage from "./pages/HRPage";
 import KnowledgeMapPage from "./pages/KnowledgeMapPage";
+import DocumentViewerPage from "./pages/DocumentViewerPage";
 
 export default function App() {
+
   const { fetchUser, token } = useAuthStore();
 
   useEffect(() => {
@@ -33,6 +35,8 @@ export default function App() {
           <Route path="/dashboard" element={<DashboardPage />} />
           <Route path="/chat" element={<ChatPage />} />
           <Route path="/documents" element={<DocumentsPage />} />
+          <Route path="/documents/:id" element={<DocumentViewerPage />} />
+
           <Route path="/search" element={<SearchPage />} />
           <Route path="/knowledge-map" element={<KnowledgeMapPage />} />
           <Route path="/domains" element={<DomainsPage />} />
